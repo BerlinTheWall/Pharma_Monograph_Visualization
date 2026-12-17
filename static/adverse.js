@@ -941,14 +941,11 @@ function renderCompanyBreakdown(adverseData) {
   document.getElementById("company-panel-count").textContent = companies.length;
 
   const container = document.getElementById("company-breakdown");
-  container.innerHTML = companies.slice(0,15).map(c => `
+  container.innerHTML = companies.map(c => `
     <div class="co-company" data-company="${encodeURIComponent(c.company)}" title="Click to toggle this company — select several to combine their adverse events">
       <span class="co-company-name">${c.company}</span>
       <span class="co-company-count">${c.count} events</span>
-    </div>`).join("") +
-    (companies.length > 15
-      ? `<div style="font-size:11px;color:#9ca3af;padding:4px 8px">… and ${companies.length-15} more</div>`
-      : "");
+    </div>`).join("");   // all companies (the list scrolls), so the ones with the fewest events stay visible
 
   // Wire up click-to-toggle for each company row
   container.querySelectorAll(".co-company").forEach(el => {

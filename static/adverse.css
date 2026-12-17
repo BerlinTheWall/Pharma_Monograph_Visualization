@@ -519,7 +519,7 @@ input[type="range"] {
   margin-top: 3px;
 }
 
-.company-breakdown { display: flex; flex-direction: column; gap: 5px; }
+.company-breakdown { display: flex; flex-direction: column; gap: 5px; max-height: 420px; overflow-y: auto; }
 .co-company {
   display: flex;
   align-items: center;

@@ -40,10 +40,10 @@ COL_PREGNANCY    = "Pregnancy Recommendation"
 COL_BREAST       = "Breastfeeding Recommendation"
 
 # Co-occurrence graph tuning
-MIN_COMPANY_FRACTION = 0.15   # event must appear in ≥15% of companies
+MIN_COMPANY_FRACTION = 0.20   # event must appear in ≥20% of companies (same default as the page)
 MAX_COMPANY_FRACTION = 0.95   # event must be absent from ≥5% of companies
 MIN_COOCCUR_COUNT    = 2      # absolute minimum co-occurrence count
-JACCARD_THRESHOLD    = 0.25   # minimum Jaccard to draw an edge (lowered from 0.35)
+JACCARD_THRESHOLD    = 0.35   # minimum Jaccard to draw an edge (same default as the page)
 
 # Semantic similarity tuning (only used when ML model is available)
 SEMANTIC_THRESHOLD   = 0.78   # cosine similarity cutoff for synonym grouping
@@ -109,8 +109,15 @@ except ImportError:
     pass   # Flask < 2.3 — the json_encoder line above is enough
 
 # ─── DATA HELPERS ─────────────────────────────────────────────────────────────
+def _is_placeholder(text):
+    """True for the pipeline's 'nothing extracted' values, e.g. section_not_found."""
+    s = str(text).strip().lower()
+    return (s in ("", "nan", "none", "section_not_found", "none_found", "extraction_failed",
+                  "summary_generation_failed", "no information")
+            or bool(re.fullmatch(r"no .* information found\.?", s)))
+
 def _count_csv(text):
-    if pd.isna(text) or str(text).strip() in ("", "nan"):
+    if pd.isna(text) or _is_placeholder(text):
         return 0
     return len([x.strip() for x in str(text).split(",") if x.strip()])
 
@@ -131,7 +138,7 @@ def clean_adverse_events(text):
     * Strip noise stopwords and short tokens.
     * Deduplicate while preserving first-seen order.
     """
-    if pd.isna(text):
+    if pd.isna(text) or _is_placeholder(text):
         return []
     text = str(text).lower()
     # Remove characters that are not word-chars, spaces, or commas
