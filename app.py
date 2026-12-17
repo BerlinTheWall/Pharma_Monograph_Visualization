@@ -300,7 +300,7 @@ def _group_synonyms(events, use_ml=True):
     return event_to_canonical, canonical_members
 
 # ─── GRAPH BUILDER ────────────────────────────────────────────────────────────
-def build_cooccurrence_graph(drug_name, df):
+def build_cooccurrence_graph(drug_name, df, use_ml=False):
     """
     Build a co-occurrence graph for one drug across all its companies.
     Returns (nodes, edges, company_events_map, anomalies).
@@ -321,7 +321,7 @@ def build_cooccurrence_graph(drug_name, df):
     all_events = sorted(set().union(*company_events.values()))
 
     # Synonym grouping (ML or exact)
-    event_to_canonical, canonical_members = _group_synonyms(all_events)
+    event_to_canonical, canonical_members = _group_synonyms(all_events, use_ml=use_ml)
 
     # Canonical event prevalence
     all_canonicals = sorted(set(event_to_canonical.values()))
@@ -713,18 +713,20 @@ def api_drug_cooccurrence(drug_name):
     global JACCARD_THRESHOLD, MIN_COMPANY_FRACTION
     jt  = float(request.args.get("jaccard_threshold", JACCARD_THRESHOLD))
     mp  = float(request.args.get("min_prevalence",    MIN_COMPANY_FRACTION))
+    use_ml = request.args.get("use_ml", "0").lower() in ("1", "true")   # synonym grouping is off unless asked for
     orig_jt, orig_mp = JACCARD_THRESHOLD, MIN_COMPANY_FRACTION
     JACCARD_THRESHOLD       = jt
     MIN_COMPANY_FRACTION    = mp
 
-    nodes, edges, company_events, anomalies = build_cooccurrence_graph(drug_name, df)
+    nodes, edges, company_events, anomalies = build_cooccurrence_graph(drug_name, df, use_ml=use_ml)
 
     JACCARD_THRESHOLD    = orig_jt
     MIN_COMPANY_FRACTION = orig_mp
 
     return jsonify({
         "drug_name":     drug_name,
-        "ml_active":     USE_ML,
+        "ml_active":     USE_ML and use_ml,
+        "ml_available":  USE_ML,
         "nodes":         nodes,
         "edges":         edges,
         "company_events": company_events,

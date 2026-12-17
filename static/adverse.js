@@ -25,6 +25,7 @@ const state = {
   checkedEvents:   new Set(),   // events the user has checked (filter)
   filterText:      "",
   jaccardThresh:   0.35,
+  useSynonyms:     false,
   prevThresh:      0.20,
   simulation:        null,
   zoom:              null,
@@ -352,6 +353,7 @@ async function loadGraph() {
   const params = new URLSearchParams({
     jaccard_threshold: state.jaccardThresh,
     min_prevalence:    state.prevThresh,
+    use_ml:            state.useSynonyms ? "1" : "0",
   });
   const data = await apiFetch(
     `/drugs/${encodeURIComponent(state.selectedDrug)}/cooccurrence?${params}`
@@ -363,6 +365,8 @@ async function loadGraph() {
   // ML badge
   const badge = document.getElementById("ml-badge");
   badge.style.display = data.ml_active ? "flex" : "none";
+  const synRow = document.getElementById("synonym-row");
+  if (synRow) synRow.style.display = data.ml_available ? "" : "none";
 
   // Render
   renderGraph(data);
@@ -1065,6 +1069,10 @@ function setupSliders() {
   pSlider.addEventListener("input", function() {
     state.prevThresh = parseFloat(this.value);
     pVal.textContent = Math.round(this.value * 100) + "%";
+  });
+  const synBox = document.getElementById("synonym-toggle");
+  if (synBox) synBox.addEventListener("change", function() {
+    state.useSynonyms = this.checked;
   });
 }
 

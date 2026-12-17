@@ -95,6 +95,12 @@
             <span class="slider-val" id="prev-val">20%</span>
           </div>
         </div>
+        <div class="control-row" id="synonym-row" style="display:none">
+          <label class="ctrl-label">
+            <input type="checkbox" id="synonym-toggle"> Group synonyms
+            <span class="ctrl-help">Merges event names with the same meaning (e.g. "muscle pain" and "myalgia") using a PubMedBERT embedding model. Off by default.</span>
+          </label>
+        </div>
         <button class="rebuild-btn" id="rebuild-btn" onclick="rebuildGraph()">Rebuild Graph</button>
       </div>
     </div>
